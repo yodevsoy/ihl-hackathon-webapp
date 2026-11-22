@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IHL Hackathon 2026 — Регистрация</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #020817;
+      --bg-blue: #061b4e;
+      --accent: #1d63ff;
+      --accent-glow: rgba(29, 99, 255, 0.45);
+      --card-bg: rgba(10, 22, 50, 0.72);
+      --border: rgba(96, 155, 255, 0.22);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 85% 5%, #0b338a 0%, #031130 42%, #01040d 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px 28px;
+      text-align: center;
+    }
+
+    .logo-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-ihl {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .logo-divider {
+      width: 1.5px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .logo-sub {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+    }
+
+    .logo-hackathon {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .logo-year {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.32em;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.3;
+    }
+
+    .event-meta {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #60a5fa;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    label span.req {
+      color: #60a5fa;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: rgba(2, 8, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    input.input-error {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+    }
+
+    .segment-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .segment-btn {
+      background: rgba(2, 8, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 10px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .segment-btn.active {
+      background: linear-gradient(135deg, #1d63ff 0%, #0f44c7 100%);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .segment-btn.active-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .teammates-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: none;
+    }
+
+    .teammates-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .teammates-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .teammate-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .username-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .username-prefix {
+      position: absolute;
+      left: 14px;
+      color: #60a5fa;
+      font-weight: 600;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .username-wrap input {
+      padding-left: 32px;
+    }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      font-size: 13px;
+      display: none;
+    }
+
+    .alert-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .offer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: rgba(29, 99, 255, 0.14);
+      border-radius: 10px;
+      border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .error-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn.danger-mode {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="brand-header">
+      <div class="logo-lockup">
+        <div class="logo-ihl">IHL</div>
+        <div class="logo-divider"></div>
+        <div class="logo-sub">
+          <div class="logo-hackathon">HACKATHON</div>
+          <div class="logo-year">2026</div>
+        </div>
+      </div>
+      <div class="event-meta" id="tgUserBadge">13 декабря 2026 · Новый кампус IHL</div>
+    </header>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <form id="regForm" novalidate>
+      <div class="card">
+        <div class="card-title">01 · Личные данные</div>
+        <div class="field">
+          <label for="firstName">Имя <span class="req">*</span></label>
+          <input type="text" id="firstName" placeholder="Например: Саидазим" required maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="lastName">Фамилия <span class="req">*</span></label>
+          <input type="text" id="lastName" placeholder="Например: Усманов" required maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="school">Учебное заведение <span class="req">*</span></label>
+          <input type="text" id="school" placeholder="Лицей, школа или вуз" required maxlength="140" />
+        </div>
+        <div class="field">
+          <label for="course">Класс / курс</label>
+          <input type="text" id="course" placeholder="Например: 10 класс или 1 курс" maxlength="50" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">02 · Команда</div>
+        <div class="segment-group">
+          <button type="button" class="segment-btn active" id="btnTeam" onclick="setTeamMode('team')">Есть команда (5 чел.)</button>
+          <button type="button" class="segment-btn" id="btnSolo" onclick="setTeamMode('solo')">Участвую один / одна</button>
+        </div>
+
+        <div class="teammates-box visible" id="teammatesBox">
+          <p class="teammates-hint">
+            В команде ровно <b>5 человек</b> вместе с вами. Укажите Telegram <b>@username</b> остальных 4 участников:
+          </p>
+          <div class="teammate-grid">
+            <div class="username-wrap">
+              <span class="username-prefix">@</span>
+              <input type="text" class="tm-input" id="tm1" placeholder="участник_1" autocomplete="off" />
+            </div>
+            <div class="username-wrap">
+              <span class="username-prefix">@</span>
+              <input type="text" class="tm-input" id="tm2" placeholder="участник_2" autocomplete="off" />
+            </div>
+            <div class="username-wrap">
+              <span class="username-prefix">@</span>
+              <input type="text" class="tm-input" id="tm3" placeholder="участник_3" autocomplete="off" />
+            </div>
+            <div class="username-wrap">
+              <span class="username-prefix">@</span>
+              <input type="text" class="tm-input" id="tm4" placeholder="участник_4" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">03 · Техника</div>
+        <label style="margin-bottom: 10px;">Сможете ли вы взять свой ноутбук на хакатон? <span class="req">*</span></label>
+        <div class="segment-group">
+          <button type="button" class="segment-btn active" id="btnLaptopYes" onclick="setLaptop(true)">Да, ноутбук есть</button>
+          <button type="button" class="segment-btn" id="btnLaptopNo" onclick="setLaptop(false)">Нет ноутбука</button>
+        </div>
+        <div class="alert-box" id="noLaptopAlert">
+          <b>Участие невозможно без ноутбука.</b><br>
+          Для разработки проекта на IHL Hackathon обязательно наличие своего ноутбука. Вы можете отправить отметку организаторам, но заявка не будет допущена.
+        </div>
+      </div>
+
+      <div class="card" id="offerCard">
+        <div class="card-title">04 · Условия участия</div>
+        <a href="offer.pdf" target="_blank" class="offer-link">
+          📄 Открыть PDF-оферту и регламент
+        </a>
+        <label class="checkbox-row">
+          <input type="checkbox" id="offerAccept" />
+          <span>Я ознакомился(ась) с регламентом мероприятия и принимаю условия оферты.</span>
+        </label>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Отправить заявку</button>
+    </form>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#020817');
+    tg.setBackgroundColor('#01040d');
+
+    let teamMode = 'team';
+    let hasLaptop = true;
+    let currentUsername = '';
+
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      if (u.first_name) document.getElementById('firstName').value = u.first_name;
+      if (u.last_name) document.getElementById('lastName').value = u.last_name;
+      if (u.username) {
+        currentUsername = u.username.toLowerCase();
+        document.getElementById('tgUserBadge').textContent = `Аккаунт: @${u.username}`;
+      }
+    }
+
+    function setTeamMode(mode) {
+      teamMode = mode;
+      document.getElementById('btnTeam').classList.toggle('active', mode === 'team');
+      document.getElementById('btnSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('teammatesBox').classList.toggle('visible', mode === 'team');
+      hideError();
+    }
+
+    function setLaptop(val) {
+      hasLaptop = val;
+      const btnYes = document.getElementById('btnLaptopYes');
+      const btnNo = document.getElementById('btnLaptopNo');
+      const alertBox = document.getElementById('noLaptopAlert');
+      const offerCard = document.getElementById('offerCard');
+      const submitBtn = document.getElementById('submitBtn');
+
+      btnYes.classList.toggle('active', val === true);
+      btnNo.classList.toggle('active-danger', val === false);
+      alertBox.classList.toggle('visible', val === false);
+      offerCard.style.display = val ? 'block' : 'none';
+
+      if (val) {
+        submitBtn.textContent = 'Отправить заявку';
+        submitBtn.classList.remove('danger-mode');
+      } else {
+        submitBtn.textContent = 'Завершить (нет ноутбука)';
+        submitBtn.classList.add('danger-mode');
+      }
+      hideError();
+    }
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      banner.textContent = msg;
+      banner.style.display = 'block';
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    }
+
+    function hideError() {
+      document.getElementById('errorBanner').style.display = 'none';
+      document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+    }
+
+    document.getElementById('regForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      hideError();
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const school = document.getElementById('school').value.trim();
+      const course = document.getElementById('course').value.trim();
+
+      if (firstName.length < 2) {
+        document.getElementById('firstName').classList.add('input-error');
+        return showError('Введите корректное имя (минимум 2 символа).');
+      }
+      if (lastName.length < 2) {
+        document.getElementById('lastName').classList.add('input-error');
+        return showError('Введите корректную фамилию (минимум 2 символа).');
+      }
+      if (school.length < 2) {
+        document.getElementById('school').classList.add('input-error');
+        return showError('Укажите ваше учебное заведение.');
+      }
+
+      let teammates = [];
+      if (teamMode === 'team') {
+        const inputs = [
+          document.getElementById('tm1'),
+          document.getElementById('tm2'),
+          document.getElementById('tm3'),
+          document.getElementById('tm4')
+        ];
+        const usernameRegex = /^[A-Za-z0-9_]{5,32}$/;
+        const seen = new Set();
+
+        for (let i = 0; i < inputs.length; i++) {
+          let raw = inputs[i].value.trim().replace(/^@+/, '');
+          if (!usernameRegex.test(raw)) {
+            inputs[i].classList.add('input-error');
+            return showError(`Участник №${i + 1}: введите корректный Telegram username (латиница, цифры, _, от 5 символов).`);
+          }
+          const lower = raw.toLowerCase();
+          if (currentUsername && lower === currentUsername) {
+            inputs[i].classList.add('input-error');
+            return showError('Не указывайте свой собственный username среди 4 участников команды.');
+          }
+          if (seen.has(lower)) {
+            inputs[i].classList.add('input-error');
+            return showError(`Username @${raw} указан дважды. Все 4 участника должны быть разными.`);
+          }
+          seen.add(lower);
+          teammates.push('@' + raw);
+        }
+      }
+
+      const offerAccepted = document.getElementById('offerAccept').checked;
+      if (hasLaptop && !offerAccepted) {
+        return showError('Для завершения регистрации необходимо принять условия оферты.');
+      }
+
+      const payload = {
+        first_name: firstName,
+        last_name: lastName,
+        school: school,
+        course: course,
+        team_mode: teamMode,
+        teammates: teammates,
+        has_laptop: hasLaptop,
+        offer_accepted: hasLaptop ? offerAccepted : false
+      };
+
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      tg.sendData(JSON.stringify(payload));
+    });
+  </script>
+</body>
+</html>
