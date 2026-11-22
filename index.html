@@ -353,7 +353,7 @@
           <div class="logo-year">2026</div>
         </div>
       </div>
-      <div class="event-meta" id="tgUserBadge">13 декабря 2026 · Новый кампус IHL</div>
+      <div class="event-meta" id="tgUserBadge">13 декабря 2026 · IHL</div>
     </header>
 
     <div class="error-banner" id="errorBanner"></div>
@@ -363,15 +363,15 @@
         <div class="card-title">01 · Личные данные</div>
         <div class="field">
           <label for="firstName">Имя <span class="req">*</span></label>
-          <input type="text" id="firstName" placeholder="Например: Иван" required maxlength="60" />
+          <input type="text" id="firstName" placeholder="Например: Нильс" required maxlength="60" />
         </div>
         <div class="field">
           <label for="lastName">Фамилия <span class="req">*</span></label>
-          <input type="text" id="lastName" placeholder="Например: Шурпатов" required maxlength="60" />
+          <input type="text" id="lastName" placeholder="Например: Провос" required maxlength="60" />
         </div>
         <div class="field">
-          <label for="age">Возраст (от 14 до 18 лет) <span class="req">*</span></label>
-          <input type="number" id="age" placeholder="Например: 16" required min="14" max="18" />
+          <label for="age">Возраст (целое число от 14 до 18 лет) <span class="req">*</span></label>
+          <input type="number" id="age" placeholder="Например: 16" required min="14" max="18" step="1" />
         </div>
         <div class="field">
           <label for="school">Учебное заведение <span class="req">*</span></label>
@@ -514,23 +514,26 @@
 
       const firstName = document.getElementById('firstName').value.trim();
       const lastName = document.getElementById('lastName').value.trim();
-      const age = document.getElementById('age').value.trim();
+      const ageRaw = document.getElementById('age').value.trim();
       const school = document.getElementById('school').value.trim();
       const course = document.getElementById('course').value.trim();
 
-      if (firstName.length < 2) {
+      // Проверка Имени и Фамилии (только буквы и дефисы, без запятых и спецсимволов)
+      const nameRegex = /^[A-Za-zА-Яа-яЁё\s\-]{2,60}$/;
+      if (!nameRegex.test(firstName)) {
         document.getElementById('firstName').classList.add('input-error');
-        return showError('Введите корректное имя (минимум 2 символа).');
+        return showError('Имя должно содержать только буквы (без запятых, цифр и спецсимволов).');
       }
-      if (lastName.length < 2) {
+      if (!nameRegex.test(lastName)) {
         document.getElementById('lastName').classList.add('input-error');
-        return showError('Введите корректную фамилию (минимум 2 символа).');
+        return showError('Фамилия должна содержать только буквы (без запятых, цифр и спецсимволов).');
       }
       
-      const ageNum = parseInt(age);
-      if (!age || isNaN(ageNum) || ageNum < 14 || ageNum > 18) {
+      // Строгая проверка возраста (только целое число от 14 до 18)
+      const ageNum = Number(ageRaw);
+      if (!ageRaw || !Number.isInteger(ageNum) || ageNum < 14 || ageNum > 18) {
         document.getElementById('age').classList.add('input-error');
-        return showError('Возраст участников должен быть от 14 до 18 лет.');
+        return showError('Возраст должен быть целым числом от 14 до 18 лет (без точек и запятых).');
       }
 
       if (school.length < 2) {
