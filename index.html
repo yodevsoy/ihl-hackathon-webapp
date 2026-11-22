@@ -363,15 +363,15 @@
         <div class="card-title">01 · Личные данные</div>
         <div class="field">
           <label for="firstName">Имя <span class="req">*</span></label>
-          <input type="text" id="firstName" placeholder="Например: Никита" required maxlength="60" />
+          <input type="text" id="firstName" placeholder="Например: Саидазим" required maxlength="60" />
         </div>
         <div class="field">
           <label for="lastName">Фамилия <span class="req">*</span></label>
-          <input type="text" id="lastName" placeholder="Например: Норенко" required maxlength="60" />
+          <input type="text" id="lastName" placeholder="Например: Усманов" required maxlength="60" />
         </div>
         <div class="field">
-          <label for="age">Возраст <span class="req">*</span></label>
-          <input type="number" id="age" placeholder="Например: 16" required min="10" max="99" />
+          <label for="age">Возраст (от 14 до 18 лет) <span class="req">*</span></label>
+          <input type="number" id="age" placeholder="Например: 16" required min="14" max="18" />
         </div>
         <div class="field">
           <label for="school">Учебное заведение <span class="req">*</span></label>
@@ -526,10 +526,13 @@
         document.getElementById('lastName').classList.add('input-error');
         return showError('Введите корректную фамилию (минимум 2 символа).');
       }
-      if (!age || isNaN(age) || parseInt(age) < 10 || parseInt(age) > 99) {
+      
+      const ageNum = parseInt(age);
+      if (!age || isNaN(ageNum) || ageNum < 14 || ageNum > 18) {
         document.getElementById('age').classList.add('input-error');
-        return showError('Введите корректный возраст.');
+        return showError('Возраст участников должен быть от 14 до 18 лет[cite: 5].');
       }
+
       if (school.length < 2) {
         document.getElementById('school').classList.add('input-error');
         return showError('Укажите ваше учебное заведение.');
@@ -574,7 +577,7 @@
       const payload = {
         first_name: firstName,
         last_name: lastName,
-        age: parseInt(age),
+        age: ageNum,
         school: school,
         course: course,
         team_mode: teamMode,
