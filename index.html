@@ -151,7 +151,7 @@
       color: #60a5fa;
     }
 
-    input[type="text"] {
+    input[type="text"], input[type="number"] {
       width: 100%;
       background: rgba(2, 8, 23, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.25);
@@ -164,11 +164,11 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input[type="text"]::placeholder {
+    input[type="text"]::placeholder, input[type="number"]::placeholder {
       color: #64748b;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus, input[type="number"]:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-glow);
     }
@@ -370,6 +370,10 @@
           <input type="text" id="lastName" placeholder="Например: Норенко" required maxlength="60" />
         </div>
         <div class="field">
+          <label for="age">Возраст <span class="req">*</span></label>
+          <input type="number" id="age" placeholder="Например: 16" required min="10" max="99" />
+        </div>
+        <div class="field">
           <label for="school">Учебное заведение <span class="req">*</span></label>
           <input type="text" id="school" placeholder="Лицей, школа или вуз" required maxlength="140" />
         </div>
@@ -510,6 +514,7 @@
 
       const firstName = document.getElementById('firstName').value.trim();
       const lastName = document.getElementById('lastName').value.trim();
+      const age = document.getElementById('age').value.trim();
       const school = document.getElementById('school').value.trim();
       const course = document.getElementById('course').value.trim();
 
@@ -520,6 +525,10 @@
       if (lastName.length < 2) {
         document.getElementById('lastName').classList.add('input-error');
         return showError('Введите корректную фамилию (минимум 2 символа).');
+      }
+      if (!age || isNaN(age) || parseInt(age) < 10 || parseInt(age) > 99) {
+        document.getElementById('age').classList.add('input-error');
+        return showError('Введите корректный возраст.');
       }
       if (school.length < 2) {
         document.getElementById('school').classList.add('input-error');
@@ -565,6 +574,7 @@
       const payload = {
         first_name: firstName,
         last_name: lastName,
+        age: parseInt(age),
         school: school,
         course: course,
         team_mode: teamMode,
