@@ -530,7 +530,7 @@
       const ageNum = parseInt(age);
       if (!age || isNaN(ageNum) || ageNum < 14 || ageNum > 18) {
         document.getElementById('age').classList.add('input-error');
-        return showError('Возраст участников должен быть от 14 до 18 лет[cite: 5].');
+        return showError('Возраст участников должен быть от 14 до 18 лет.');
       }
 
       if (school.length < 2) {
