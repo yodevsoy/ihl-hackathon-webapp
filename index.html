@@ -291,6 +291,11 @@
       cursor: pointer;
       font-size: 13px;
       color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-row:last-child {
+      margin-bottom: 0;
     }
 
     .checkbox-row input[type="checkbox"] {
@@ -428,8 +433,16 @@
         </div>
       </div>
 
+      <div class="card" id="paymentCard">
+        <div class="card-title">04 · Организационный взнос</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="paymentAccept" />
+          <span>Я подтверждаю, что каждый участник нашей команды (или я сам(-а), при участии соло) сможет оплатить организационный взнос в размере <b>150 000 сум</b>.</span>
+        </label>
+      </div>
+
       <div class="card" id="offerCard">
-        <div class="card-title">04 · Условия участия</div>
+        <div class="card-title">05 · Условия участия</div>
         <a href="IHLHackathonOffer.pdf" target="_blank" class="offer-link">
           📄 Открыть PDF-оферту и регламент
         </a>
@@ -477,12 +490,14 @@
       const btnYes = document.getElementById('btnLaptopYes');
       const btnNo = document.getElementById('btnLaptopNo');
       const alertBox = document.getElementById('noLaptopAlert');
+      const paymentCard = document.getElementById('paymentCard');
       const offerCard = document.getElementById('offerCard');
       const submitBtn = document.getElementById('submitBtn');
 
       btnYes.classList.toggle('active', val === true);
       btnNo.classList.toggle('active-danger', val === false);
       alertBox.classList.toggle('visible', val === false);
+      paymentCard.style.display = val ? 'block' : 'none';
       offerCard.style.display = val ? 'block' : 'none';
 
       if (val) {
@@ -518,7 +533,6 @@
       const school = document.getElementById('school').value.trim();
       const course = document.getElementById('course').value.trim();
 
-      // Проверка Имени и Фамилии (только буквы и дефисы, без запятых и спецсимволов)
       const nameRegex = /^[A-Za-zА-Яа-яЁё\s\-]{2,60}$/;
       if (!nameRegex.test(firstName)) {
         document.getElementById('firstName').classList.add('input-error');
@@ -529,7 +543,6 @@
         return showError('Фамилия должна содержать только буквы (без запятых, цифр и спецсимволов).');
       }
       
-      // Строгая проверка возраста (только целое число от 14 до 18)
       const ageNum = Number(ageRaw);
       if (!ageRaw || !Number.isInteger(ageNum) || ageNum < 14 || ageNum > 18) {
         document.getElementById('age').classList.add('input-error');
@@ -572,9 +585,16 @@
         }
       }
 
+      const paymentAccepted = document.getElementById('paymentAccept').checked;
       const offerAccepted = document.getElementById('offerAccept').checked;
-      if (hasLaptop && !offerAccepted) {
-        return showError('Для завершения регистрации необходимо принять условия оферты.');
+
+      if (hasLaptop) {
+        if (!paymentAccepted) {
+          return showError('Необходимо подтвердить готовность каждого участника оплатить организационный взнос (150 000 сум).');
+        }
+        if (!offerAccepted) {
+          return showError('Для завершения регистрации необходимо принять условия оферты.');
+        }
       }
 
       const payload = {
@@ -586,6 +606,7 @@
         team_mode: teamMode,
         teammates: teammates,
         has_laptop: hasLaptop,
+        payment_accepted: hasLaptop ? paymentAccepted : false,
         offer_accepted: hasLaptop ? offerAccepted : false
       };
 
