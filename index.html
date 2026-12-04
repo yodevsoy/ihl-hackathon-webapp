@@ -336,6 +336,12 @@
       transform: scale(0.98);
     }
 
+    .submit-btn:disabled {
+      cursor: wait;
+      opacity: 0.7;
+      transform: none;
+    }
+
     .submit-btn.danger-mode {
       background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
       box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
@@ -457,17 +463,23 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor('#020817');
-    tg.setBackgroundColor('#01040d');
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor?.('#020817');
+      tg.setBackgroundColor?.('#01040d');
+    } else {
+      const banner = document.getElementById('errorBanner');
+      banner.textContent = 'Откройте форму через Telegram-бота, чтобы отправить заявку.';
+      banner.style.display = 'block';
+    }
 
     let teamMode = 'team';
     let hasLaptop = true;
     let currentUsername = '';
 
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    if (tg?.initDataUnsafe?.user) {
       const u = tg.initDataUnsafe.user;
       if (u.first_name) document.getElementById('firstName').value = u.first_name;
       if (u.last_name) document.getElementById('lastName').value = u.last_name;
@@ -515,7 +527,7 @@
       banner.textContent = msg;
       banner.style.display = 'block';
       banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
     }
 
     function hideError() {
@@ -533,7 +545,7 @@
       const school = document.getElementById('school').value.trim();
       const course = document.getElementById('course').value.trim();
 
-      const nameRegex = /^[A-Za-zА-Яа-яЁё\s\-]{2,60}$/;
+      const nameRegex = /^[\p{L}\s\-’']{2,60}$/u;
       if (!nameRegex.test(firstName)) {
         document.getElementById('firstName').classList.add('input-error');
         return showError('Имя должно содержать только буквы (без запятых, цифр и спецсимволов).');
@@ -610,8 +622,21 @@
         offer_accepted: hasLaptop ? offerAccepted : false
       };
 
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      tg.sendData(JSON.stringify(payload));
+      if (!tg || typeof tg.sendData !== 'function') {
+        return showError('Форма открыта вне Telegram. Откройте её через кнопку бота.');
+      }
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправляем…';
+      try {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        tg.sendData(JSON.stringify(payload));
+      } catch (error) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = hasLaptop ? 'Отправить заявку' : 'Завершить (нет ноутбука)';
+        showError('Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.');
+        console.error('Telegram WebApp sendData failed:', error);
+      }
     });
   </script>
 </body>
