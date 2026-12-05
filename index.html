@@ -572,7 +572,7 @@
         document.getElementById('lastName').classList.add('input-error');
         return showError('Фамилия должна содержать только буквы (без запятых, цифр и спецсимволов).');
       }
-      
+
       const ageNum = Number(ageRaw);
       if (!ageRaw || !Number.isInteger(ageNum) || ageNum < 14 || ageNum > 18) {
         document.getElementById('age').classList.add('input-error');
