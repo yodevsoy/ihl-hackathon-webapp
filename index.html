@@ -381,7 +381,7 @@
           <input type="text" id="lastName" placeholder="Например: Провос" required maxlength="60" />
         </div>
         <div class="field">
-          <label for="age">Возраст (целое число от 14 до 18 лет) <span class="req">*</span></label>
+          <label for="age">Возраст (целое число от 14 до 20 лет) <span class="req">*</span></label>
           <input type="number" id="age" placeholder="Например: 16" required min="14" max="18" step="1" />
         </div>
         <div class="field">
@@ -458,6 +458,15 @@
         </label>
       </div>
 
+      <div class="card" id="referralCard" style="display:none;">
+        <div class="card-title">06 · Реферальный код</div>
+        <div class="field">
+          <label for="referralCode">Если вас пригласил амбассадор, укажите его код</label>
+          <input type="text" id="referralCode" placeholder="Например: IHL2026" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <p class="teammates-hint" style="margin-top:8px;margin-bottom:0;">Только один код: латинские буквы, цифры, дефис или _. Поле показывается только в первой заявке.</p>
+        </div>
+      </div>
+
       <button type="submit" class="submit-btn" id="submitBtn">Отправить заявку</button>
     </form>
   </div>
@@ -478,6 +487,14 @@
     let teamMode = 'team';
     let hasLaptop = true;
     let currentUsername = '';
+    const urlParams = new URLSearchParams(window.location.search);
+    const firstApplication = urlParams.get('application') === 'first';
+    const referralCard = document.getElementById('referralCard');
+    referralCard.style.display = firstApplication ? 'block' : 'none';
+    const referralFromLink = urlParams.get('ref') || '';
+    if (firstApplication && /^[A-Za-z0-9_-]{3,32}$/.test(referralFromLink)) {
+      document.getElementById('referralCode').value = referralFromLink;
+    }
 
     if (tg?.initDataUnsafe?.user) {
       const u = tg.initDataUnsafe.user;
@@ -544,6 +561,7 @@
       const ageRaw = document.getElementById('age').value.trim();
       const school = document.getElementById('school').value.trim();
       const course = document.getElementById('course').value.trim();
+      const referralCode = firstApplication ? document.getElementById('referralCode').value.trim() : '';
 
       const nameRegex = /^[\p{L}\s\-’']{2,60}$/u;
       if (!nameRegex.test(firstName)) {
@@ -564,6 +582,11 @@
       if (school.length < 2) {
         document.getElementById('school').classList.add('input-error');
         return showError('Укажите ваше учебное заведение.');
+      }
+
+      if (referralCode && !/^[A-Za-z0-9_-]{3,32}$/.test(referralCode)) {
+        document.getElementById('referralCode').classList.add('input-error');
+        return showError('Укажите один реферальный код без пробелов и разделителей. Допустимы латинские буквы, цифры, дефис и _.');
       }
 
       let teammates = [];
@@ -619,7 +642,9 @@
         teammates: teammates,
         has_laptop: hasLaptop,
         payment_accepted: hasLaptop ? paymentAccepted : false,
-        offer_accepted: hasLaptop ? offerAccepted : false
+        offer_accepted: hasLaptop ? offerAccepted : false,
+        referral_code: referralCode,
+        init_data: tg?.initData || ''
       };
 
       if (!tg || typeof tg.sendData !== 'function') {
