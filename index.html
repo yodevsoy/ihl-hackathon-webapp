@@ -627,9 +627,15 @@
         if (!paymentAccepted) {
           return showError('Необходимо подтвердить готовность каждого участника оплатить организационный взнос (150 000 сум).');
         }
-        if (!offerAccepted) {
+        if (!offerAccept) {
           return showError('Для завершения регистрации необходимо принять условия оферты.');
         }
+      }
+
+      // Надежное извлечение init_data с резервными путями
+      const initDataString = tg?.initData || window.Telegram?.WebApp?.initData || '';
+      if (!initDataString) {
+        return showError('⚠️ Ошибка авторизации: форма открыта вне Telegram или сессия устарела. Закройте её и откройте заново через /start.');
       }
 
       const payload = {
@@ -644,12 +650,13 @@
         payment_accepted: hasLaptop ? paymentAccepted : false,
         offer_accepted: hasLaptop ? offerAccepted : false,
         referral_code: referralCode,
-        init_data: tg?.initData || ''
+        init_data: initDataString
       };
 
       if (!tg || typeof tg.sendData !== 'function') {
         return showError('Форма открыта вне Telegram. Откройте её через кнопку бота.');
       }
+      
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Отправляем…';
